@@ -189,9 +189,9 @@ export function Tabs({ value, onChange, options, id = 'tabs' }) {
   )
 }
 
-export function Chips({ value, onChange, options, id = 'chips' }) {
+export function Chips({ value, onChange, options, id = 'chips', scroll }) {
   return (
-    <div className="chips">
+    <div className={`chips ${scroll ? 'scroll' : ''}`}>
       {options.map((o) => (
         <motion.button whileTap={{ scale: 0.93 }} key={o.value} className={`chip ${value === o.value ? 'active' : ''}`} onClick={() => onChange(o.value)}>
           {value === o.value && <motion.div layoutId={`${id}-bg`} className="chip-bg" transition={{ type: 'spring', stiffness: 400, damping: 30 }} />}

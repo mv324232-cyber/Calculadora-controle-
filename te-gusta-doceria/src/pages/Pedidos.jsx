@@ -88,7 +88,7 @@ function OrderForm({ initial, onClose }) {
       <div className="lines">
         <AnimatePresence initial={false}>
           {o.items.map((it) => (
-            <motion.div key={it.id} layout className="line" style={{ gridTemplateColumns: 'minmax(0,2fr) 90px 110px 100px 34px' }} initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
+            <motion.div key={it.id} layout className="line order-line" initial={{ opacity: 0, x: -20 }} animate={{ opacity: 1, x: 0 }} exit={{ opacity: 0, x: 20 }}>
               <select className="input" value={it.recipeId} onChange={(e) => setItem(it.id, { recipeId: e.target.value, unitPrice: priceOf(e.target.value) })}>
                 {categories.map((c) => (
                   <optgroup key={c.id} label={`${c.emoji} ${c.name}`}>

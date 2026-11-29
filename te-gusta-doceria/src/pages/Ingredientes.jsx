@@ -130,16 +130,16 @@ export default function Ingredientes() {
 
       <Card i={1}>
         <div className="row between wrap mb">
-          <Chips id="ing-type" value={type} onChange={setType} options={[
+          <div className="chips-wrap" style={{ minWidth: 0, maxWidth: '100%' }}><Chips scroll id="ing-type" value={type} onChange={setType} options={[
             { value: 'todos', label: 'Todos' }, { value: 'ingrediente', label: '🥚 Ingredientes' }, { value: 'embalagem', label: '📦 Embalagens' }, { value: 'baixo', label: `⚠️ Estoque baixo (${low})` },
-          ]} />
+          ]} /></div>
           <div className="search"><Search size={17} /><input className="input" placeholder="Buscar..." value={q} onChange={(e) => setQ(e.target.value)} /></div>
         </div>
         {list.length === 0 ? (
           <Empty title="Nada por aqui" text="Cadastre seus ingredientes com o preço que você paga." action={<Btn icon={Plus} onClick={() => setEditing({})}>Cadastrar</Btn>} />
         ) : (
           <div className="table-wrap">
-            <table>
+            <table className="rtable">
               <thead><tr><th>Ingrediente</th><th>Embalagem</th><th>Custo unitário</th><th style={{ minWidth: 180 }}>Estoque</th><th></th></tr></thead>
               <tbody>
                 <AnimatePresence initial={false}>
@@ -148,20 +148,20 @@ export default function Ingredientes() {
                     const isLow = Number(ing.stock) <= Number(ing.minStock)
                     return (
                       <motion.tr key={ing.id} layout initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0, transition: { delay: Math.min(i * 0.025, 0.4) } }} exit={{ opacity: 0, x: -30 }}>
-                        <td>
+                        <td className="full">
                           <div className="bold">{ing.type === 'embalagem' ? '📦' : '🥚'} {ing.name}</div>
                           {ing.supplier && <div className="tiny muted">{ing.supplier}</div>}
                         </td>
-                        <td className="small">{ing.packQty} {UNITS[ing.packUnit]?.label} por <b>{brl(ing.packPrice)}</b></td>
-                        <td className="small"><b>{brlFine(costPerBase(ing))}</b> / {base}{base !== 'un' && <div className="tiny muted">{brl(costPerBase(ing) * 1000)} / {base === 'g' ? 'kg' : 'L'}</div>}</td>
-                        <td>
+                        <td className="small" data-label="Embalagem">{ing.packQty} {UNITS[ing.packUnit]?.label} por <b>{brl(ing.packPrice)}</b></td>
+                        <td className="small" data-label="Custo unitário"><b>{brlFine(costPerBase(ing))}</b> / {base}{base !== 'un' && <div className="tiny muted">{brl(costPerBase(ing) * 1000)} / {base === 'g' ? 'kg' : 'L'}</div>}</td>
+                        <td className="full" data-label="Estoque">
                           <div className="row between small" style={{ marginBottom: 5 }}>
                             <b>{fmtQty(ing.stock, base)}</b>
                             {isLow ? <Badge tone="red">Repor</Badge> : <span className="tiny muted">mín. {fmtQty(ing.minStock, base)}</span>}
                           </div>
                           <ProgressBar value={Number(ing.stock)} max={Math.max(Number(ing.minStock) * 3, Number(ing.stock), 1)} tone={isLow ? 'low' : 'ok'} />
                         </td>
-                        <td className="right" style={{ whiteSpace: 'nowrap' }}>
+                        <td className="right acts" style={{ whiteSpace: 'nowrap' }}>
                           <IconBtn icon={ShoppingCart} title="Registrar compra" onClick={() => setBuying(ing)} />
                           <IconBtn icon={Pencil} title="Editar" onClick={() => setEditing(ing)} />
                           <IconBtn icon={Trash2} title="Excluir" danger onClick={() => del(ing)} />

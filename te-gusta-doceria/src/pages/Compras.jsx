@@ -59,20 +59,20 @@ export default function Compras({ go }) {
           <Empty title="Nada para comprar 🎉" text="Seu estoque cobre todas as encomendas confirmadas." action={<Btn variant="ghost" onClick={() => go('encomendas')}>Ver encomendas</Btn>} />
         ) : (
           <div className="table-wrap">
-            <table>
+            <table className="rtable">
               <thead><tr><th>Item</th><th>Para encomendas</th><th>Em estoque</th><th>Faltam</th><th>Comprar</th><th className="right">Custo</th><th></th></tr></thead>
               <tbody>
                 {rows.map((r, i) => {
                   const base = baseOf(r.ing.packUnit)
                   return (
                     <motion.tr key={r.ing.id} initial={{ opacity: 0, x: -14 }} animate={{ opacity: 1, x: 0 }} transition={{ delay: i * 0.04 }}>
-                      <td className="bold">{r.ing.type === 'embalagem' ? '📦' : '🥚'} {r.ing.name}</td>
-                      <td>{r.need > 0 ? fmtQty(r.need, base) : <span className="muted">—</span>}</td>
-                      <td>{fmtQty(r.stock, base)}</td>
-                      <td><Badge tone="red">{fmtQty(r.toBuy, base)}</Badge></td>
-                      <td><b>{r.packs}x</b> <span className="small muted">{r.ing.packQty} {UNITS[r.ing.packUnit]?.label}</span></td>
-                      <td className="right bold">{brl(r.cost)}</td>
-                      <td className="right"><IconBtn icon={ShoppingCart} title="Registrar compra" onClick={() => setBuying(r)} /></td>
+                      <td className="bold full">{r.ing.type === 'embalagem' ? '📦' : '🥚'} {r.ing.name}</td>
+                      <td data-label="Para encomendas">{r.need > 0 ? fmtQty(r.need, base) : <span className="muted">—</span>}</td>
+                      <td data-label="Em estoque">{fmtQty(r.stock, base)}</td>
+                      <td data-label="Faltam"><Badge tone="red">{fmtQty(r.toBuy, base)}</Badge></td>
+                      <td data-label="Comprar"><b>{r.packs}x</b> <span className="small muted">{r.ing.packQty} {UNITS[r.ing.packUnit]?.label}</span></td>
+                      <td className="right bold" data-label="Custo">{brl(r.cost)}</td>
+                      <td className="right acts"><IconBtn icon={ShoppingCart} title="Registrar compra" onClick={() => setBuying(r)} /></td>
                     </motion.tr>
                   )
                 })}

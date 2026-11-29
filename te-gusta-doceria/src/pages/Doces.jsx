@@ -212,7 +212,7 @@ export default function Doces({ params }) {
         <Btn icon={Plus} onClick={() => setEditing({})}>Novo doce</Btn>
       </PageHead>
       <div className="mb">
-        <Chips id="cat" value={cat} onChange={setCat} options={[
+        <Chips scroll id="cat" value={cat} onChange={setCat} options={[
           { value: 'todas', label: `Todas (${recipes.length})` },
           ...categories.map((c) => ({ value: c.id, label: `${c.emoji} ${c.name} (${recipes.filter((r) => r.categoryId === c.id).length})` })),
           ...(recipes.some((r) => !categories.some((c) => c.id === r.categoryId)) ? [{ value: 'sem', label: 'Sem categoria' }] : []),

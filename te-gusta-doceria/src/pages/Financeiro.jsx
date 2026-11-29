@@ -136,17 +136,17 @@ export default function Financeiro() {
         </div>
         {list.length === 0 ? <Empty title="Sem lançamentos" text="Registre entradas e saídas para acompanhar seu lucro." /> : (
           <div className="table-wrap">
-            <table>
+            <table className="rtable">
               <thead><tr><th>Data</th><th>Descrição</th><th>Categoria</th><th className="right">Valor</th><th></th></tr></thead>
               <tbody>
                 <AnimatePresence initial={false}>
                   {list.map((t, i) => (
                     <motion.tr key={t.id} layout initial={{ opacity: 0 }} animate={{ opacity: 1, transition: { delay: Math.min(i * 0.02, 0.3) } }} exit={{ opacity: 0, x: -20 }}>
-                      <td className="small">{fmtDate(t.date)}</td>
-                      <td>{t.description || '—'} {t.orderId && <Badge tone="blue">encomenda</Badge>}</td>
-                      <td><Badge tone={t.type === 'in' ? 'green' : 'red'}>{t.category}</Badge></td>
-                      <td className={`right bold ${t.type === 'in' ? 'green' : 'red'}`}>{t.type === 'in' ? '+' : '−'} {brl(t.amount)}</td>
-                      <td className="right" style={{ whiteSpace: 'nowrap' }}>
+                      <td className="small" data-label="Data">{fmtDate(t.date)}</td>
+                      <td className="full">{t.description || '—'} {t.orderId && <Badge tone="blue">encomenda</Badge>}</td>
+                      <td data-label="Categoria"><Badge tone={t.type === 'in' ? 'green' : 'red'}>{t.category}</Badge></td>
+                      <td data-label="Valor" className={`right bold ${t.type === 'in' ? 'green' : 'red'}`}>{t.type === 'in' ? '+' : '−'} {brl(t.amount)}</td>
+                      <td className="right acts" style={{ whiteSpace: 'nowrap' }}>
                         <IconBtn icon={Pencil} title="Editar" onClick={() => setEditing(t)} />
                         <IconBtn icon={Trash2} danger title="Excluir" onClick={() => { if (confirm('Excluir lançamento?')) { remove('transactions', t.id); notify('Lançamento excluído') } }} />
                       </td>

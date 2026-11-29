@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { AnimatePresence, motion } from 'framer-motion'
 import {
-  LayoutDashboard, ClipboardList, CakeSlice, Tags, Egg, ShoppingBasket, Wallet, Users, BookOpen, Settings, Menu, X,
+  LayoutDashboard, ClipboardList, CakeSlice, Tags, Egg, ShoppingBasket, Wallet, Users, BookOpen, Settings, Menu, X, MoreHorizontal,
 } from 'lucide-react'
 import { useStore } from './store'
 import { Toast, FlyingBee } from './components/ui'
@@ -28,6 +28,8 @@ const PAGES = [
   { id: 'cardapio', label: 'Cardápio', icon: BookOpen, el: Cardapio },
   { id: 'config', label: 'Configurações', icon: Settings, el: Config },
 ]
+
+const BOTTOM = ['painel', 'encomendas', 'doces', 'financeiro']
 
 function readHash() {
   const [page, q] = window.location.hash.replace('#/', '').split('?')
@@ -116,6 +118,20 @@ export default function App() {
           <Page go={go} params={route.params} />
         </motion.div>
       </main>
+      <nav className="bottom-nav" aria-label="Navegação principal">
+        {[...BOTTOM.map((id) => PAGES.find((p) => p.id === id)), { id: '__menu', label: 'Mais', icon: MoreHorizontal }].map((p) => {
+          const active = p.id === '__menu' ? !BOTTOM.includes(route.page) : route.page === p.id
+          const dot = p.id === '__menu' ? counts.ingredientes > 0 : counts[p.id] > 0
+          return (
+            <motion.button key={p.id} whileTap={{ scale: 0.88 }} className={active ? 'active' : ''} onClick={() => (p.id === '__menu' ? setMenuOpen(true) : go(p.id))}>
+              {active && <motion.div layoutId="bn-bg" className="bn-bg" transition={{ type: 'spring', stiffness: 400, damping: 32 }} />}
+              <p.icon size={21} strokeWidth={2.4} />
+              <span>{p.id === 'doces' ? 'Doces' : p.label}</span>
+              {dot && <span className="dot" />}
+            </motion.button>
+          )
+        })}
+      </nav>
       <Toast toast={toast} />
     </div>
   )
