@@ -36,7 +36,7 @@ npm run dev
 ```
 
 Sem configuração, roda em **modo demonstração**: os dados ficam no navegador e
-as abas abertas se sincronizam. Abra `/mesa/1` e `/cozinha` lado a lado e faça
+as abas abertas se sincronizam. Abra `/r/demo/mesa/1` e `/r/demo/cozinha` lado a lado e faça
 um pedido para ver ele chegar.
 
 ## Usar com banco de verdade (Supabase)
@@ -53,6 +53,8 @@ um pedido para ver ele chegar.
 Projeto na Vercel apontando para este repositório com **Root Directory =
 `pedeai`**. O `vercel.json` já cuida das rotas. As chaves do Supabase entram
 em Settings → Environment Variables.
+
+Publicado em https://pedeai-five.vercel.app (projeto `pedeai` na Vercel).
 
 ## Próximos passos
 
