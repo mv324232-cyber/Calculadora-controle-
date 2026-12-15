@@ -1,0 +1,60 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root { color-scheme: light; }
+
+body {
+  @apply bg-papel text-tinta font-sans antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Textura de papel */
+.grao {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.11 0 0 0 0 0.1 0 0 0 0 0.09 0 0 0 .07 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* Borda serrilhada de comanda */
+.serrilha-baixo {
+  -webkit-mask: radial-gradient(7px at 50% 100%, #0000 98%, #000) 50% / 14px 100%;
+          mask: radial-gradient(7px at 50% 100%, #0000 98%, #000) 50% / 14px 100%;
+  padding-bottom: 14px;
+}
+.serrilha-cima {
+  -webkit-mask: radial-gradient(7px at 50% 0, #0000 98%, #000) 50% / 14px 100%;
+          mask: radial-gradient(7px at 50% 0, #0000 98%, #000) 50% / 14px 100%;
+  padding-top: 14px;
+}
+
+/* Pontilhado de cardápio entre nome e preço */
+.pontilhado {
+  flex: 1;
+  min-width: 1rem;
+  border-bottom: 2px dotted rgb(28 26 23 / .25);
+  transform: translateY(-.35em);
+}
+
+.titulo { font-family: Fraunces, Georgia, serif; font-variation-settings: 'SOFT' 100, 'opsz' 144; }
+
+.sem-barra::-webkit-scrollbar { display: none; }
+.sem-barra { scrollbar-width: none; }
+
+@layer components {
+  .botao {
+    @apply inline-flex items-center justify-center gap-2 rounded-full px-5 py-3 font-semibold
+      transition active:scale-[.97] disabled:opacity-50 disabled:pointer-events-none;
+  }
+  .botao-principal { @apply botao bg-tomate text-creme shadow-[0_3px_0_#9c2a16] hover:brightness-105; }
+  .botao-escuro { @apply botao bg-tinta text-creme hover:bg-black; }
+  .botao-claro { @apply botao bg-creme text-tinta ring-1 ring-tinta/15 hover:ring-tinta/40; }
+  .campo {
+    @apply w-full rounded-xl bg-creme px-4 py-3 ring-1 ring-tinta/15 outline-none
+      placeholder:text-tinta/40 focus:ring-2 focus:ring-tomate;
+  }
+  .rotulo { @apply mb-1 block text-xs font-semibold uppercase tracking-[.14em] text-tinta/60; }
+}
+
+@media print {
+  .nao-imprimir { display: none !important; }
+  body { background: white; }
+}
