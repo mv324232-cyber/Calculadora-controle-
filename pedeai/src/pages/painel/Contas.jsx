@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { BellRing, ReceiptText } from 'lucide-react';
-import { dados, useAoVivo } from '../../lib/dados';
+import { useAoVivo, useRestaurante } from '../../lib/dados';
 import { dinheiro, minutosDesde, STATUS } from '../../lib/formato';
 
 export default function Contas() {
-  const pedidos = useAoVivo(() => dados.pedidosAbertos());
-  const chamados = useAoVivo(() => dados.chamadosAbertos());
+  const { api } = useRestaurante();
+  const pedidos = useAoVivo((r) => r.pedidosAbertos());
+  const chamados = useAoVivo((r) => r.chamadosAbertos());
   const [fechando, setFechando] = useState(null);
 
   const porMesa = {};
@@ -18,7 +19,7 @@ export default function Contas() {
     if (!confirm(`Fechar a conta da mesa ${mesa}? Os pedidos saem da lista de abertos.`)) return;
     setFechando(mesa);
     try {
-      await dados.fecharConta(mesa);
+      await api.fecharConta(mesa);
     } catch (e) {
       alert(`Não foi possível fechar: ${e.message}`);
     } finally {

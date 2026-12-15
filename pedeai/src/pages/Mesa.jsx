@@ -1,27 +1,32 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
 import { useParams } from 'react-router-dom';
 import { BellRing, ChefHat, Check, Minus, Plus, ReceiptText, ShoppingBag, X } from 'lucide-react';
-import { dados, useAoVivo } from '../lib/dados';
+import { useAoVivo, useRestaurante } from '../lib/dados';
 import { dinheiro, STATUS } from '../lib/formato';
 import Marca from '../components/Marca';
+import { Aviso } from '../components/Restaurante';
 
-const chaveMeus = (mesa) => `pedeai:meus:${mesa}`;
-const lerMeus = (mesa) => JSON.parse(localStorage.getItem(chaveMeus(mesa)) || '[]');
+const chaveMeus = (slug, mesa) => `pedeai:meus:${slug}:${mesa}`;
+function lerMeus(chave) {
+  try { return JSON.parse(localStorage.getItem(chave) || '[]'); } catch { return []; }
+}
 
 export default function Mesa() {
   const mesa = Number(useParams().numero);
-  const cardapio = useAoVivo(() => dados.cardapio());
-  const mesas = useAoVivo(() => dados.mesas());
+  const { api, info } = useRestaurante();
+  const chave = chaveMeus(info.slug, mesa);
+  const cardapio = useAoVivo((r) => r.cardapio());
+  const mesas = useAoVivo((r) => r.mesas());
 
   const [carrinho, setCarrinho] = useState({}); // produto_id -> { quantidade, observacao }
   const [observacao, setObservacao] = useState('');
   const [abrirSacola, setAbrirSacola] = useState(false);
   const [enviando, setEnviando] = useState(false);
   const [aviso, setAviso] = useState(null);
-  const [meus, setMeus] = useState(() => lerMeus(mesa));
+  const [meus, setMeus] = useState(() => lerMeus(chave));
 
   const acompanhamento = useAoVivo(
-    async () => ({ consultados: meus, vivos: await dados.statusPedidos(meus) }),
+    async (r) => ({ consultados: meus, vivos: await r.statusPedidos(meus) }),
     [meus.join()],
   );
 
@@ -40,7 +45,7 @@ export default function Mesa() {
     const ids = new Set(r.vivos.map((v) => v.id));
     if (ids.size !== meus.length) {
       const restantes = meus.filter((id) => ids.has(id));
-      localStorage.setItem(chaveMeus(mesa), JSON.stringify(restantes));
+      localStorage.setItem(chave, JSON.stringify(restantes));
       setMeus(restantes);
     }
   }, [acompanhamento.valor]); // eslint-disable-line react-hooks/exhaustive-deps
@@ -72,13 +77,13 @@ export default function Mesa() {
   async function enviar() {
     setEnviando(true);
     try {
-      const id = await dados.criarPedido({
+      const id = await api.criarPedido({
         mesa,
         observacao: observacao.trim(),
         itens: linhas.map((l) => ({ produto_id: l.produto.id, quantidade: l.quantidade, observacao: l.observacao.trim() })),
       });
       const novos = [...meus, id];
-      localStorage.setItem(chaveMeus(mesa), JSON.stringify(novos));
+      localStorage.setItem(chave, JSON.stringify(novos));
       setMeus(novos);
       setCarrinho({});
       setObservacao('');
@@ -93,7 +98,7 @@ export default function Mesa() {
 
   async function chamar(tipo) {
     try {
-      await dados.chamar(mesa, tipo);
+      await api.chamar(mesa, tipo);
       mostrar(tipo === 'conta' ? 'Já vamos trazer a sua conta.' : 'O garçom já está a caminho.');
     } catch (e) {
       mostrar(e.message || 'Não foi possível chamar agora.', 'erro');
@@ -101,11 +106,11 @@ export default function Mesa() {
   }
 
   if (cardapio.erro || mesas.erro) {
-    return <Recado titulo="Sem conexão" texto="Não conseguimos carregar o cardápio. Verifique a internet e recarregue a página." />;
+    return <Aviso titulo="Sem conexão" texto="Não conseguimos carregar o cardápio. Verifique a internet e recarregue a página." />;
   }
   if (!cardapio.valor || !mesas.valor) return <div className="grao min-h-screen" />;
   if (!mesas.valor.some((m) => m.numero === mesa)) {
-    return <Recado titulo="Mesa não encontrada" texto="Este QR code não corresponde a uma mesa ativa. Chame um atendente." />;
+    return <Aviso titulo="Mesa não encontrada" texto="Este QR code não corresponde a uma mesa ativa. Chame um atendente." />;
   }
 
   const semCategoria = produtos.filter((p) => !categorias.some((c) => c.id === p.categoria_id));
@@ -118,8 +123,8 @@ export default function Mesa() {
     <div className="grao min-h-screen pb-40">
       <header className="mx-auto max-w-xl px-5 pt-7">
         <div className="flex items-start justify-between">
-          <div className="animate-sobe">
-            <Marca className="text-3xl" />
+          <div className="min-w-0 animate-sobe">
+            <h1 className="titulo text-3xl font-black leading-tight">{info.nome}</h1>
             <p className="mt-1 text-sm text-tinta/60">Peça daqui mesmo. A cozinha recebe na hora.</p>
           </div>
           <div className="animate-sobe rotate-3 rounded-2xl border-2 border-dashed border-tomate px-4 py-2 text-center text-tomate [animation-delay:.1s]">
@@ -149,6 +154,7 @@ export default function Mesa() {
             </ul>
           </section>
         ))}
+        <p className="mt-14 text-center text-xs text-tinta/40">Pedidos por <Marca className="text-sm" /></p>
       </main>
 
       {qtdTotal > 0 && !abrirSacola && (
@@ -327,17 +333,5 @@ function Acompanhamento({ pedidos }) {
         );
       })}
     </section>
-  );
-}
-
-function Recado({ titulo, texto }) {
-  return (
-    <main className="grao grid min-h-screen place-items-center p-8 text-center">
-      <div className="max-w-sm animate-sobe">
-        <Marca className="text-3xl" />
-        <h1 className="titulo mt-8 text-3xl font-black">{titulo}</h1>
-        <p className="mt-3 text-tinta/70">{texto}</p>
-      </div>
-    </main>
   );
 }

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BellRing, Clock, LayoutDashboard, ReceiptText, Volume2, VolumeX } from 'lucide-react';
-import { dados, useAoVivo } from '../lib/dados';
+import { useAoVivo, useRestaurante } from '../lib/dados';
 import { minutosDesde, STATUS } from '../lib/formato';
 import Marca from '../components/Marca';
 
@@ -28,8 +28,9 @@ function apito() {
 }
 
 export default function Cozinha() {
-  const pedidos = useAoVivo(() => dados.pedidosAbertos());
-  const chamados = useAoVivo(() => dados.chamadosAbertos());
+  const { api, info, base } = useRestaurante();
+  const pedidos = useAoVivo((r) => r.pedidosAbertos());
+  const chamados = useAoVivo((r) => r.chamadosAbertos());
   const [agora, setAgora] = useState(Date.now());
   const [som, setSom] = useState(false);
   const vistos = useRef(null);
@@ -55,19 +56,19 @@ export default function Cozinha() {
     <div className="min-h-screen bg-carvao text-creme">
       <header className="flex flex-wrap items-center gap-4 border-b border-white/10 px-6 py-4">
         <Marca claro className="text-2xl" />
-        <span className="font-mono text-xs uppercase tracking-[.25em] text-creme/50">Cozinha</span>
+        <span className="font-mono text-xs uppercase tracking-[.25em] text-creme/50">Cozinha · {info.nome}</span>
         <div className="ml-auto flex items-center gap-2">
           <button onClick={() => { setSom(!som); if (!som) apito(); }} className={`botao py-2 text-sm ${som ? 'bg-manjericao text-creme' : 'bg-grafite text-creme/70'}`}>
             {som ? <Volume2 size={16} /> : <VolumeX size={16} />} {som ? 'Som ligado' : 'Ligar som'}
           </button>
-          <Link to="/painel" className="botao bg-grafite py-2 text-sm text-creme/70 hover:text-creme"><LayoutDashboard size={16} /> Painel</Link>
+          <Link to={`${base}/painel`} className="botao bg-grafite py-2 text-sm text-creme/70 hover:text-creme"><LayoutDashboard size={16} /> Painel</Link>
         </div>
       </header>
 
       {avisos.length > 0 && (
         <div className="flex flex-wrap gap-2 border-b border-white/10 bg-grafite px-6 py-3">
           {avisos.map((c) => (
-            <button key={c.id} onClick={() => dados.atenderChamado(c.id)} title="Marcar como atendido" className="flex animate-chega items-center gap-2 rounded-full bg-mostarda px-4 py-2 text-sm font-bold text-tinta hover:brightness-110">
+            <button key={c.id} onClick={() => api.atenderChamado(c.id)} title="Marcar como atendido" className="flex animate-chega items-center gap-2 rounded-full bg-mostarda px-4 py-2 text-sm font-bold text-tinta hover:brightness-110">
               {c.tipo === 'conta' ? <ReceiptText size={16} /> : <BellRing size={16} />}
               Mesa {c.mesa} · {c.tipo === 'conta' ? 'pediu a conta' : 'chamou o garçom'}
               <span className="font-mono text-xs opacity-70">{minutosDesde(c.criado_em, agora)} min</span>
@@ -90,7 +91,7 @@ export default function Cozinha() {
               </h2>
               <div className="space-y-5">
                 {doStatus.length === 0 && <p className="rounded-2xl border border-dashed border-white/10 p-6 text-center text-sm text-creme/30">Nada por aqui</p>}
-                {doStatus.map((p) => <Ticket key={p.id} pedido={p} agora={agora} />)}
+                {doStatus.map((p) => <Ticket key={p.id} pedido={p} agora={agora} api={api} />)}
               </div>
             </section>
           );
@@ -100,7 +101,7 @@ export default function Cozinha() {
   );
 }
 
-function Ticket({ pedido, agora }) {
+function Ticket({ pedido, agora, api }) {
   const [salvando, setSalvando] = useState(false);
   const min = minutosDesde(pedido.criado_em, agora);
   const atrasado = pedido.status !== 'pronto' && min >= 15;
@@ -109,7 +110,7 @@ function Ticket({ pedido, agora }) {
   async function avancar() {
     setSalvando(true);
     try {
-      await dados.mudarStatus(pedido.id, etapa.proximo);
+      await api.mudarStatus(pedido.id, etapa.proximo);
     } catch (e) {
       alert(`Não foi possível atualizar: ${e.message}`);
     } finally {

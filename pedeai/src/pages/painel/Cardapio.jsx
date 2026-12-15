@@ -1,13 +1,14 @@
 import { useState } from 'react';
 import { Pencil, Plus, Trash2 } from 'lucide-react';
-import { dados, useAoVivo } from '../../lib/dados';
+import { useAoVivo, useRestaurante } from '../../lib/dados';
 import { centavosParaTexto, dinheiro, paraCentavos } from '../../lib/formato';
 import { Titulo } from './Contas';
 
 const VAZIO = { nome: '', descricao: '', preco: '', categoria_id: '', disponivel: true };
 
 export default function Cardapio() {
-  const cardapio = useAoVivo(() => dados.cardapio());
+  const { api } = useRestaurante();
+  const cardapio = useAoVivo((r) => r.cardapio());
   const [editando, setEditando] = useState(null);
   const [novaCategoria, setNovaCategoria] = useState('');
 
@@ -21,17 +22,17 @@ export default function Cardapio() {
   const criarCategoria = tentar(async (e) => {
     e.preventDefault();
     if (!novaCategoria.trim()) return;
-    await dados.salvarCategoria({ nome: novaCategoria.trim(), ordem: categorias.length + 1 });
+    await api.salvarCategoria({ nome: novaCategoria.trim(), ordem: categorias.length + 1 });
     setNovaCategoria('');
   });
 
   const removerCategoria = tentar(async (c) => {
-    if (confirm(`Remover a categoria "${c.nome}"? Os produtos dela ficam sem categoria.`)) await dados.removerCategoria(c.id);
+    if (confirm(`Remover a categoria "${c.nome}"? Os produtos dela ficam sem categoria.`)) await api.removerCategoria(c.id);
   });
 
-  const alternar = tentar((p) => dados.salvarProduto({ id: p.id, disponivel: !p.disponivel }));
+  const alternar = tentar((p) => api.salvarProduto({ id: p.id, disponivel: !p.disponivel }));
   const remover = tentar(async (p) => {
-    if (confirm(`Remover "${p.nome}" do cardápio?`)) await dados.removerProduto(p.id);
+    if (confirm(`Remover "${p.nome}" do cardápio?`)) await api.removerProduto(p.id);
   });
 
   const grupos = [
@@ -86,12 +87,12 @@ export default function Cardapio() {
         ))}
       </div>
 
-      {editando && <FormProduto inicial={editando} categorias={categorias} onFechar={() => setEditando(null)} />}
+      {editando && <FormProduto api={api} inicial={editando} categorias={categorias} onFechar={() => setEditando(null)} />}
     </>
   );
 }
 
-function FormProduto({ inicial, categorias, onFechar }) {
+function FormProduto({ api, inicial, categorias, onFechar }) {
   const [p, setP] = useState(inicial);
   const [erro, setErro] = useState('');
   const [salvando, setSalvando] = useState(false);
@@ -104,7 +105,7 @@ function FormProduto({ inicial, categorias, onFechar }) {
     if (!Number.isFinite(preco) || preco < 0) return setErro('Preço inválido. Use o formato 24,90.');
     setSalvando(true);
     try {
-      await dados.salvarProduto({
+      await api.salvarProduto({
         ...(p.id ? { id: p.id } : {}),
         nome: p.nome.trim(),
         descricao: p.descricao.trim(),
